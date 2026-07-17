@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>线性回归与假设检验实验室</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero"><a class="back" href="../">统计学交互实验网页</a><p class="eyebrow">STATISTICS LAB 02</p><h1>线性回归与假设检验实验室</h1><p>从可控的模拟数据出发，理解回归系数、p 值、决定系数和置信区间如何随样本与噪声改变。</p></header>
+    <section class="layout">
+      <aside class="panel controls">
+        <h2>数据生成参数</h2>
+        <label>真实截距 β₀ <output id="intercept-value"></output><input id="intercept" type="range" min="-10" max="10" value="2" step="0.5"></label>
+        <label>真实斜率 β₁ <output id="slope-value"></output><input id="slope" type="range" min="-5" max="5" value="1.5" step="0.1"></label>
+        <label>误差标准差 σ <output id="noise-value"></output><input id="noise" type="range" min="0.1" max="10" value="3" step="0.1"></label>
+        <label>样本量 n <output id="size-value"></output><input id="size" type="range" min="5" max="300" value="50"></label>
+        <label>显著性水平 α<select id="alpha"><option value="0.01">0.01</option><option value="0.05" selected>0.05</option><option value="0.1">0.10</option></select></label>
+        <label>随机种子<input id="seed" type="number" min="0" value="2026"></label>
+        <button id="run">生成数据并拟合</button>
+        <p class="hint">模型为 y = β₀ + β₁x + ε，其中 ε 为正态随机误差。固定种子可复现结果。</p>
+      </aside>
+      <section class="content">
+        <div class="metrics">
+          <article><span>估计截距 b₀</span><strong id="estimated-intercept">-</strong><small id="intercept-ci">-</small></article>
+          <article><span>估计斜率 b₁</span><strong id="estimated-slope">-</strong><small id="slope-ci">-</small></article>
+          <article><span>斜率检验 p 值</span><strong id="p-value">-</strong><small id="decision">-</small></article>
+          <article><span>决定系数 R²</span><strong id="r-squared">-</strong><small id="residual-se">-</small></article>
+        </div>
+        <article class="panel chart-card"><div id="regression-chart" class="chart"></div></article>
+        <article class="panel chart-card"><div id="residual-chart" class="chart"></div></article>
+        <article class="panel explanation"><h2>如何理解本次实验？</h2><p id="explanation"></p><details><summary>算法与容错说明</summary><p>程序使用最小二乘法最小化残差平方和，计算回归系数、标准误、t 统计量、双侧 p 值和置信区间。样本量限制为至少 5，误差标准差必须大于 0，以保证估计过程稳定。</p></details></article>
+      </section>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
