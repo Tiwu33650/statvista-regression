@@ -3,35 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>线性回归与假设检验实验室</title>
+  <title>时间序列平稳性与移动平均预测实验室</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body>
   <main class="app-shell">
-    <header class="hero"><a class="back" href="../">统计学交互实验网页</a><p class="eyebrow">STATISTICS LAB 02</p><h1>线性回归与假设检验实验室</h1><p>从可控的模拟数据出发，理解回归系数、p 值、决定系数和置信区间如何随样本与噪声改变。</p></header>
+    <header class="hero"><p class="eyebrow">STATISTICS LAB 02 · TIME SERIES</p><h1>时间序列平稳性与移动平均预测实验室</h1><p>生成可控的趋势、季节性和随机扰动序列，理解平稳性、差分、移动平均平滑和滚动预测的关系。</p></header>
     <section class="layout">
       <aside class="panel controls">
-        <h2>数据生成参数</h2>
-        <label>真实截距 β₀ <output id="intercept-value"></output><input id="intercept" type="range" min="-10" max="10" value="2" step="0.5"></label>
-        <label>真实斜率 β₁ <output id="slope-value"></output><input id="slope" type="range" min="-5" max="5" value="1.5" step="0.1"></label>
-        <label>误差标准差 σ <output id="noise-value"></output><input id="noise" type="range" min="0.1" max="10" value="3" step="0.1"></label>
-        <label>样本量 n <output id="size-value"></output><input id="size" type="range" min="5" max="300" value="50"></label>
-        <label>显著性水平 α<select id="alpha"><option value="0.01">0.01</option><option value="0.05" selected>0.05</option><option value="0.1">0.10</option></select></label>
+        <h2>序列生成参数</h2>
+        <label>序列长度 T <output id="length-value"></output><input id="length" type="range" min="48" max="240" value="120" step="12"></label>
+        <label>线性趋势强度 <output id="trend-value"></output><input id="trend" type="range" min="0" max="1" value="0.18" step="0.01"></label>
+        <label>季节波动幅度 <output id="season-value"></output><input id="season" type="range" min="0" max="12" value="5" step="0.5"></label>
+        <label>季节周期 <output id="period-value"></output><input id="period" type="range" min="4" max="24" value="12" step="1"></label>
+        <label>随机噪声标准差 <output id="noise-value"></output><input id="noise" type="range" min="0.1" max="10" value="2" step="0.1"></label>
+        <hr>
+        <label>移动平均窗口 w <output id="window-value"></output><input id="window" type="range" min="2" max="24" value="6" step="1"></label>
+        <label>留出预测期 h <output id="horizon-value"></output><input id="horizon" type="range" min="4" max="36" value="12" step="1"></label>
         <label>随机种子<input id="seed" type="number" min="0" value="2026"></label>
-        <button id="run">生成数据并拟合</button>
-        <p class="hint">模型为 y = β₀ + β₁x + ε，其中 ε 为正态随机误差。固定种子可复现结果。</p>
+        <button id="run">生成序列并分析</button>
+        <p class="hint">趋势或季节性较强时，原序列通常不平稳；一阶差分可帮助消除线性趋势。</p>
       </aside>
       <section class="content">
         <div class="metrics">
-          <article><span>估计截距 b₀</span><strong id="estimated-intercept">-</strong><small id="intercept-ci">-</small></article>
-          <article><span>估计斜率 b₁</span><strong id="estimated-slope">-</strong><small id="slope-ci">-</small></article>
-          <article><span>斜率检验 p 值</span><strong id="p-value">-</strong><small id="decision">-</small></article>
-          <article><span>决定系数 R²</span><strong id="r-squared">-</strong><small id="residual-se">-</small></article>
+          <article><span>趋势斜率估计</span><strong id="slope">-</strong><small id="trend-judgment">-</small></article>
+          <article><span>原序列 ACF(1)</span><strong id="acf-level">-</strong><small id="level-judgment">-</small></article>
+          <article><span>一阶差分 ACF(1)</span><strong id="acf-diff">-</strong><small id="diff-judgment">-</small></article>
+          <article><span>留出期预测 MAE</span><strong id="mae">-</strong><small id="forecast-note">-</small></article>
         </div>
-        <article class="panel chart-card"><div id="regression-chart" class="chart"></div></article>
-        <article class="panel chart-card"><div id="residual-chart" class="chart"></div></article>
-        <article class="panel explanation"><h2>如何理解本次实验？</h2><p id="explanation"></p><details><summary>算法与容错说明</summary><p>程序使用最小二乘法最小化残差平方和，计算回归系数、标准误、t 统计量、双侧 p 值和置信区间。样本量限制为至少 5，误差标准差必须大于 0，以保证估计过程稳定。</p></details></article>
+        <article class="panel chart-card"><div id="series-chart" class="chart"></div></article>
+        <div class="two-charts"><article class="panel chart-card"><div id="acf-chart" class="small-chart"></div></article><article class="panel chart-card"><div id="difference-chart" class="small-chart"></div></article></div>
+        <article class="panel explanation"><h2>如何理解本次实验？</h2><p id="explanation"></p><details><summary>算法与容错说明</summary><p>原始序列由线性趋势、正弦季节项和正态白噪声叠加而成。程序计算一阶差分、滞后 1 至 24 阶自相关，并以训练集末端 w 个值的平均数进行逐步滚动预测。窗口和留出期被限制在序列长度允许的范围内，避免无效计算。</p></details></article>
       </section>
     </section>
   </main>
